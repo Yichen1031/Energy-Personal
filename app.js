@@ -12,7 +12,43 @@ async function seal(obj,k){const iv=crypto.getRandomValues(new Uint8Array(12));c
 async function unseal(box,k){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(box.iv)},k,un64(box.ciphertext));return JSON.parse(dec.decode(pt))}
 async function persist(){if(!key)return;const box=await seal(data,key);await dbSet({version:1,salt:b64(salt),...box})}
 function showApp(){ $("#unlock").hidden=true;$("#app").hidden=false;renderAll(); }
-function lock(){key=null;data={clients:[],sessions:[],followups:[]};$("#app").hidden=true;$("#unlock").hidden=false;$("#passphrase").value="";$("#passphrase2").value="";$("#confirm-label").hidden=false;$("#passphrase2").hidden=false;$("#unlock-btn").textContent="解鎖資料庫";}
+
+async function unlock(){
+  const pass=$("#passphrase").value;
+  const msg=$("#unlock-msg");
+
+  if(pass.length<12){
+    msg.textContent="請使用至少 12 個字元的密碼。";
+    return;
+  }
+
+  try {
+    const existing=await dbGet();
+
+    if(existing){
+      salt=un64(existing.salt);
+      key=await derive(pass,salt);
+      data=await unseal(existing,key);
+      initialized=true;
+    }else{
+      if(pass!==$("#passphrase2").value){
+        msg.textContent="兩次密碼不一致。";
+        return;
+      }
+      salt=crypto.getRandomValues(new Uint8Array(16));
+      key=await derive(pass,salt);
+      data={clients:[],sessions:[],followups:[]};
+      await persist();
+      initialized=true;
+    }
+
+    showApp();
+  }catch(e){
+    key=null;
+    msg.textContent="資料庫建立或解鎖失敗："+(e.message||"請檢查 Safari 設定。");
+  }
+}
+
 async function unlock(){const pass=$("#passphrase").value, existing=await dbGet();const msg=$("#unlock-msg");if(pass.length<12){msg.textContent="請使用至少 12 個字元的密碼。";return}
 try{if(existing){salt=un64(existing.salt);key=await derive(pass,salt);data=await unseal(existing,key);initialized=true;}else{if(pass!==$("#passphrase2").value){msg.textContent="兩次密碼不一致。";return}salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pass,salt);data={clients:[],sessions:[],followups:[]};await persist();initialized=true;}showApp()}catch(e){key=null;msg.textContent="無法解鎖。請確認密碼正確；忘記密碼無法重設。"}}
 $("#unlock-btn").addEventListener("click",unlock);
