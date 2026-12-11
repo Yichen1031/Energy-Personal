@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#112538">
+  <meta name="description" content="ENERGY 個人專業人體評估、服務紀錄與恢復追蹤工具">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/energy-192.png">
+  <link rel="apple-touch-icon" href="./icons/energy-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>ENERGY</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div class="logo">ϟ</div><div><strong>ENERGY</strong><small>PERSONAL BODYWORK SYSTEM</small></div></div>
+    <span class="local-tag">本機資料</span>
+  </header>
+
+  <main>
+    <section id="unlock" class="panel">
+      <h1>歡迎使用 ENERGY</h1>
+      <p class="muted">建立個人密碼以加密本機資料。請使用不會忘記、且未在其他地方使用的長密碼。</p>
+      <label for="passphrase">加密密碼</label>
+      <input id="passphrase" type="password" autocomplete="new-password" placeholder="至少 12 個字元">
+      <label for="passphrase2" id="confirm-label">再次輸入密碼</label>
+      <input id="passphrase2" type="password" autocomplete="new-password" placeholder="確認密碼">
+      <button id="unlock-btn" class="primary">建立加密資料庫</button>
+      <p id="unlock-msg" class="hint" role="status"></p>
+      <p class="tiny">重要：密碼不會傳送出去，也無法由我們代為重設。忘記密碼且沒有可用備份，資料將無法解密。</p>
+    </section>
+
+    <section id="app" hidden>
+      <nav class="tabs">
+        <button data-tab="home" class="tab active">首頁</button>
+        <button data-tab="clients" class="tab">客戶</button>
+        <button data-tab="session" class="tab">服務紀錄</button>
+        <button data-tab="followups" class="tab">回訪</button>
+        <button data-tab="anatomy" class="tab">解剖索引</button>
+        <button data-tab="backup" class="tab">備份</button>
+      </nav>
+
+      <section id="view-home" class="view">
+        <h1>工作總覽</h1>
+        <div class="stats"><div class="stat"><small>客戶檔案</small><b id="client-count">0</b></div><div class="stat"><small>服務紀錄</small><b id="session-count">0</b></div><div class="stat"><small>待回訪</small><b id="follow-count">0</b></div></div>
+        <div class="panel"><h2>快速開始</h2><div class="button-row"><button data-go="clients">新增／查看客戶</button><button data-go="session" class="primary">新增服務紀錄</button></div></div>
+        <div class="panel"><h2>最近紀錄</h2><div id="recent-list" class="stack muted">目前沒有紀錄。</div></div>
+        <p class="tiny">本工具用於專業服務紀錄與追蹤，不提供醫療診斷。遇到警訊或不明症狀，應建議客戶尋求合格醫療評估。</p>
+      </section>
+
+      <section id="view-clients" class="view" hidden>
+        <h1>客戶管理</h1>
+        <form id="client-form" class="panel">
+          <h2>新增客戶</h2>
+          <label>客戶代碼／稱呼<input name="name" required maxlength="60" placeholder="例如：C001（建議使用代碼）"></label>
+          <label>聯絡方式（選填）<input name="contact" maxlength="100" placeholder="非必要請勿填寫"></label>
+          <label>健康背景／注意事項<textarea name="health" rows="3" maxlength="1500" placeholder="僅記錄服務必要資訊，並先完成適當告知與同意"></textarea></label>
+          <button class="primary">儲存客戶</button>
+        </form>
+        <div id="client-list" class="stack"></div>
+      </section>
+
+      <section id="view-session" class="view" hidden>
+        <h1>新增服務紀錄</h1>
+        <form id="session-form" class="panel">
+          <label>客戶<select name="clientId" id="session-client" required></select></label>
+          <label>服務日期<input name="date" type="date" required></label>
+          <label>主要部位<input name="area" required maxlength="100" placeholder="例如：右側肩頸"></label>
+          <label>主訴／觀察<textarea name="symptom" rows="3" maxlength="1500"></textarea></label>
+          <label>主觀不適程度（0–10）<output id="pain-out">5</output><input name="pain" type="range" min="0" max="10" value="5" id="pain"></label>
+          <label>評估／活動度<textarea name="assessment" rows="3" maxlength="1500" placeholder="記錄測試方式、左右差異及結果"></textarea></label>
+          <label>操作方式<textarea name="method" rows="3" maxlength="1500"></textarea></label>
+          <label>操作強度<select name="intensity"><option>輕</option><option selected>中</option><option>較強</option><option>未操作／僅評估</option></select></label>
+          <label>當下反應<select name="response"><option>改善</option><option>無明顯變化</option><option>不適增加</option><option>停止操作並建議就醫評估</option></select></label>
+          <label>其他備註<textarea name="notes" rows="2" maxlength="1500"></textarea></label>
+          <button class="primary">儲存服務紀錄</button>
+        </form>
+      </section>
+
+      <section id="view-followups" class="view" hidden>
+        <h1>恢復追蹤／回訪</h1>
+        <form id="follow-form" class="panel">
+          <label>服務紀錄<select name="sessionId" id="follow-session" required></select></label>
+          <label>回訪日期<input name="date" type="date" required></label>
+          <label>目前不適程度（0–10）<output id="follow-pain-out">5</output><input name="pain" id="follow-pain" type="range" min="0" max="10" value="5"></label>
+          <label>功能／活動變化<textarea name="function" rows="3" maxlength="1500"></textarea></label>
+          <label>延遲反應（例如痠痛、抽筋、麻木）<textarea name="delayed" rows="3" maxlength="1500"></textarea></label>
+          <label>整體回饋<select name="status"><option>改善</option><option>大致相同</option><option>變差</option><option>需進一步醫療評估</option></select></label>
+          <button class="primary">儲存回訪</button>
+        </form>
+        <div id="follow-list" class="stack"></div>
+      </section>
+
+      <section id="view-anatomy" class="view" hidden>
+        <h1>解剖索引</h1>
+        <p class="muted">第一版先提供分類索引與個人筆記欄位；正式圖譜需再逐項校對解剖位置、神經支配與經絡資料。</p>
+        <div class="panel">
+          <label>方向<select id="body-view"><option>正面</option><option selected>背面</option><option>側面</option></select></label>
+          <label>系統<select id="anatomy-type"><option>肌肉</option><option>神經</option><option>經絡</option></select></label>
+          <label>層次<select id="anatomy-depth"><option>淺層</option><option>深層</option></select></label>
+          <label>結構<select id="anatomy-structure"></select></label>
+          <div id="anatomy-info" class="info-box">選擇結構以查看索引。</div>
+        </div>
+      </section>
+
+      <section id="view-backup" class="view" hidden>
+        <h1>加密備份</h1>
+        <div class="panel">
+          <h2>匯出備份</h2>
+          <p class="muted">匯出 AES-GCM 加密檔案。請將備份存放在你可控制且安全的位置。</p>
+          <button id="export-btn" class="primary">匯出加密備份</button>
+        </div>
+        <div class="panel">
+          <h2>還原備份</h2>
+          <p class="muted">還原會以備份內容取代目前資料。請先匯出現有資料，避免覆蓋遺失。</p>
+          <input id="import-file" type="file" accept=".energybackup,application/json">
+          <button id="import-btn">選擇並還原備份</button>
+        </div>
+        <div class="panel danger">
+          <h2>安全提醒</h2>
+          <p>清除網站資料、移除主畫面 Web App 或更換裝置，可能導致本機資料遺失。請定期匯出並驗證備份。不要把密碼與備份檔放在同一位置。</p>
+          <button id="lock-btn">立即鎖定</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer>ENERGY 1.0 · 個人紀錄工具</footer>
+  <script src="./app.js"></script>
+</body>
+</html>
