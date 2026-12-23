@@ -49,8 +49,18 @@ async function unlock(){
   }
 }
 
-async function unlock(){const pass=$("#passphrase").value, existing=await dbGet();const msg=$("#unlock-msg");if(pass.length<12){msg.textContent="請使用至少 12 個字元的密碼。";return}
-try{if(existing){salt=un64(existing.salt);key=await derive(pass,salt);data=await unseal(existing,key);initialized=true;}else{if(pass!==$("#passphrase2").value){msg.textContent="兩次密碼不一致。";return}salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pass,salt);data={clients:[],sessions:[],followups:[]};await persist();initialized=true;}showApp()}catch(e){key=null;msg.textContent="無法解鎖。請確認密碼正確；忘記密碼無法重設。"}}
+function lock() {
+  key = null;
+  data = { clients: [], sessions: [], followups: [] };
+  initialized = false;
+  $("#app").hidden = true;
+  $("#unlock").hidden = false;
+  $("#confirm-label").hidden = true;
+  $("#passphrase2").hidden = true;
+  $("#unlock-btn").textContent = "解鎖資料庫";
+  $("#unlock-msg").textContent = "資料庫已安全鎖定。";
+}
+
 $("#unlock-btn").addEventListener("click",unlock);
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
